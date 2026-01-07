@@ -12,13 +12,14 @@ db-identify → db-router → db-extractor-*
 
 ## Architecture
 
-### Three-Skill Pipeline
+### Skill Pipeline
 
 | Skill | Purpose | Responsibility |
 |-------|---------|----------------|
 | **db-identify** | "What is this file?" | Detects DB format via magic bytes/signatures |
 | **db-router** | "What do I do with it?" | Routes to DBeaver CLI or extractor skill |
 | **db-extractor-sqlite** | "Extract the data" | Converts SQLite → CSV/JSON/Markdown |
+| **db-extractor-mysql** | "Extract the data" | Converts MySQL → CSV/JSON/Markdown |
 
 ### Decision Flow
 
@@ -31,8 +32,16 @@ db-identify → db-router → db-extractor-*
 
 ### Supported Formats
 
-DBeaver-supported: sqlite, access, dbf, h2, firebird, derby
+DBeaver-supported: sqlite, mysql, access, dbf, h2, firebird, derby
 Needs custom extractor: berkeleydb, redis-rdb
+
+### Available Extractors
+
+| Format | Skill | Status |
+|--------|-------|--------|
+| SQLite | db-extractor-sqlite | Available |
+| MySQL | db-extractor-mysql | Available |
+| Others | db-extractor-* | Planned |
 
 ## Commands
 
@@ -64,6 +73,16 @@ python db-extractor-sqlite/scripts/db_extract.py course.db -f all --schema    # 
 python db-extractor-sqlite/scripts/db_extract.py course.db --tables users,posts  # Specific tables
 ```
 
+### db-extractor-mysql
+```bash
+# Connection string format: mysql://user:pass@host:port/database
+python db-extractor-mysql/scripts/db_extract.py mysql://root:pass@localhost:3306/mydb           # CSV output
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db -f markdown           # Markdown tables
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db -f json               # JSON output
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db -f all --schema       # All formats + schema
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db --tables users,posts  # Specific tables
+```
+
 ### Full Pipeline
 ```bash
 # Step 1: Identify
@@ -88,5 +107,11 @@ To add support for a new DBeaver-incompatible format:
 
 ## Dependencies
 
-- Python 3.8+ (all scripts use stdlib only - sqlite3, json, csv, argparse)
-- No external packages required
+- Python 3.8+
+- **db-extractor-sqlite**: No external packages (uses stdlib sqlite3)
+- **db-extractor-mysql**: Requires `mysql-connector-python`
+
+```bash
+# For MySQL extraction
+pip install mysql-connector-python
+```

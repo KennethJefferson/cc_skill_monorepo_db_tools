@@ -70,6 +70,7 @@ EXTENSION_HINTS = {
 # DBeaver CLI compatibility
 DBEAVER_SUPPORTED = {
     "sqlite": True,
+    "mysql": True,  # Server-based, uses connection strings not files
     "access": True,
     "dbf": True,
     "h2": True,

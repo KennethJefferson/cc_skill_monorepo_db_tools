@@ -20,6 +20,7 @@ from pathlib import Path
 # Routing table: format → extractor skill
 EXTRACTOR_SKILLS = {
     "sqlite": "db-extractor-sqlite",
+    "mysql": "db-extractor-mysql",
     "access": "db-extractor-access",
     "dbf": "db-extractor-dbf",
     "h2": "db-extractor-h2",
@@ -32,6 +33,7 @@ EXTRACTOR_SKILLS = {
 # Skill availability (which ones are implemented)
 SKILL_STATUS = {
     "db-extractor-sqlite": "available",
+    "db-extractor-mysql": "available",
     "db-extractor-access": "planned",
     "db-extractor-dbf": "planned",
     "db-extractor-h2": "planned",
@@ -115,6 +117,7 @@ def get_dbeaver_hint(format: str) -> str:
     """Get DBeaver CLI export hint for format."""
     hints = {
         "sqlite": "dbeaver-cli -c 'SELECT * FROM table' -d sqlite:///path/to/db.sqlite",
+        "mysql": "dbeaver-cli -c 'SELECT * FROM table' -d mysql://user:pass@host:3306/db",
         "access": "dbeaver-cli -c 'SELECT * FROM table' -d msaccess:///path/to/db.accdb",
         "dbf": "dbeaver-cli supports DBF via dBase driver",
         "h2": "dbeaver-cli -c 'SELECT * FROM table' -d h2:///path/to/db",
@@ -186,7 +189,7 @@ Examples:
         
         # Get DBeaver support from db-identify if possible
         dbeaver_support = {
-            "sqlite": True, "access": True, "dbf": True,
+            "sqlite": True, "mysql": True, "access": True, "dbf": True,
             "h2": True, "firebird": True, "derby": True,
             "berkeleydb": False, "redis-rdb": False,
         }

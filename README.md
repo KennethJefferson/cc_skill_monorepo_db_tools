@@ -28,6 +28,14 @@ Extracts SQLite database content to text-readable formats.
 - **Output**: CSV, JSON, or Markdown files
 - **Use case**: Convert SQLite databases to formats suitable for LLM context
 
+### db-extractor-mysql
+
+Extracts MySQL database content to text-readable formats.
+
+- **Input**: MySQL connection string (`mysql://user:pass@host:port/database`)
+- **Output**: CSV, JSON, or Markdown files
+- **Use case**: Convert MySQL databases to formats suitable for LLM context
+
 ## Workflow
 
 ```
@@ -54,6 +62,7 @@ Unknown database file
 | Format | DBeaver CLI | Extractor Skill |
 |--------|-------------|-----------------|
 | SQLite | Yes | db-extractor-sqlite (available) |
+| MySQL | Yes | db-extractor-mysql (available) |
 | MS Access | Yes | Planned |
 | dBase/DBF | Yes | Planned |
 | H2 | Yes | Planned |
@@ -64,7 +73,12 @@ Unknown database file
 ## Requirements
 
 - Python 3.8+
-- No external dependencies (uses Python stdlib only)
+- **db-extractor-sqlite**: No external dependencies (stdlib only)
+- **db-extractor-mysql**: `mysql-connector-python`
+
+```bash
+pip install mysql-connector-python
+```
 
 ## License
 

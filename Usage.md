@@ -154,6 +154,61 @@ output/
     └── ...
 ```
 
+## db-extractor-mysql
+
+### CLI Options
+
+```
+python db_extract.py CONNECTION [OPTIONS]
+
+Arguments:
+  CONNECTION            MySQL connection string: mysql://user:pass@host:port/database
+
+Options:
+  -o, --output DIR      Output directory (default: ./extracted)
+  -f, --format FORMAT   csv|json|markdown|all (default: csv)
+  --tables TABLES       Comma-separated table list
+  --exclude TABLES      Tables to skip
+  --schema              Include _schema.md documentation
+  --max-rows N          Row limit for markdown (default: 100)
+  --charset CHARSET     Character set (default: utf8mb4)
+  --timeout SECONDS     Connection timeout (default: 30)
+  -q, --quiet           Suppress progress output
+```
+
+### Connection String Format
+
+```
+mysql://[user[:password]@]host[:port]/database
+```
+
+Examples:
+- `mysql://root:password@localhost:3306/mydb` - Full format with port
+- `mysql://root@localhost/mydb` - No password (empty)
+- `mysql://user:pass@db.example.com/production` - Remote host
+
+### Example Usage
+
+```bash
+# Extract all tables to CSV (default)
+python db-extractor-mysql/scripts/db_extract.py mysql://root:pass@localhost/mydb
+
+# Extract to Markdown (best for LLM context)
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db -f markdown --schema
+
+# Specific tables only
+python db-extractor-mysql/scripts/db_extract.py mysql://user:pass@host/db --tables users,posts
+```
+
+### Special Characters in Password
+
+URL-encode special characters in passwords:
+- `@` → `%40`
+- `:` → `%3A`
+- `/` → `%2F`
+
+Example: Password `p@ss:word` → `mysql://user:p%40ss%3Aword@host/db`
+
 ## Common Workflows
 
 ### Course Material Extraction
@@ -186,4 +241,18 @@ python db-extractor-sqlite/scripts/db_extract.py app.db \
 # Exclude system tables
 python db-extractor-sqlite/scripts/db_extract.py app.db \
   --exclude sqlite_sequence,migrations
+```
+
+### MySQL Database Extraction
+
+```bash
+# Extract MySQL database to Markdown with schema
+python db-extractor-mysql/scripts/db_extract.py \
+  mysql://user:pass@localhost:3306/course_db \
+  -f markdown --schema -o ./mysql_content
+
+# Extract specific tables from remote MySQL
+python db-extractor-mysql/scripts/db_extract.py \
+  mysql://readonly:pass@db.example.com/production \
+  --tables users,courses,enrollments -f json
 ```
